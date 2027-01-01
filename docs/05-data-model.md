@@ -23,11 +23,11 @@ Money is `BIGINT` paise. Times are `TIMESTAMPTZ` and for people only. No rule us
 | Column | Notes |
 |---|---|
 | `id` | The network's payment ID. Primary key, so one payment can exist only once (G4) |
-| `account_id`, `amount_paise` | Empty only for a cancellation of an unknown payment |
+| `account_id`, `amount_paise` | Also known for a cancellation of an unknown payment, because the network sends them |
 | `state` | `YES`, `NO`, `CANCELLED` |
 | `reason` | For `NO` |
 | `newest_try` | The newest try that was answered |
-| `mark_paise` | `spent_paise` after this payment |
+| `mark_paise` | `spent_paise` after this payment. Zero for everything that is not a yes of this bank |
 | `decided_by` | `MAIN` or `BACKUP`, with the term |
 
 A trigger refuses to change `CANCELLED` into anything else, and to lower `newest_try`.
@@ -65,12 +65,15 @@ There is no foreign key from the busy tables to `accounts`. PostgreSQL would loc
 
 ### `account_usage`: what we did
 
+Also has a row for an account that the main bank never mentioned, once the backup has said no to it.
+
 | Column | Notes |
 |---|---|
 | `account_id` | Primary key |
-| `next_number` | The next decision number |
+| `last_number` | The number of the newest decision |
 | `open_paise` | Own approvals that are not in the known balance yet |
 | `used_paise` | Counted against the ceiling. Back to zero as in FR-33 |
+| `reset_at` | Decisions up to this number no longer count in `used_paise` |
 | `frozen_here` | Frozen during an outage |
 
 ### Others
@@ -78,12 +81,12 @@ There is no foreign key from the busy tables to `accounts`. PostgreSQL would loc
 | Table | Holds |
 |---|---|
 | `decisions` | Account, number, kind, payment, try, amount, term. Primary key `(account_id, number)`. Rows can only be added |
-| `payments` | The current answer of this bank for each payment, and its newest try |
-| `known_answers` | Answers of the main bank, from updates |
+| `payments` | The current answer of this bank for each payment, its newest try, and the number that decided it first |
+| `known_answers` | Answers of the main bank with account and amount, from updates |
 | `gate` | One row: the term that is open, or none, and the last closed term |
 | `summaries` | One row for each closed term |
 
-`open_paise` can be computed from `decisions`. It is stored because every payment needs it. A test compares both after every simulated run.
+`open_paise` can be computed from `payments`. It is stored because every payment needs it. A test compares both after every simulated run.
 
 **Opening the gate.** The backup opens it for term 8 only if 8 is larger than the last closed term. A copy that was frozen with an old permission cannot open it again.
 
