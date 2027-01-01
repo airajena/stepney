@@ -10,8 +10,6 @@ plugins {
 pitest {
     // stepney-main keeps its rules in io.github.airajena.stepney.main.rules, and so on.
     targetClasses = listOf("io.github.airajena.stepney.${project.name.removePrefix("stepney-")}.rules.*")
-    // Until every service has its rules.
-    failWhenNoMutations = false
 }
 
 dependencies {
