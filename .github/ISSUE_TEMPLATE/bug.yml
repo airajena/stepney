@@ -1,0 +1,17 @@
+name: Bug
+description: Something does not do what the documents say
+labels: [bug]
+body:
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: repeat
+    attributes:
+      label: How can it be repeated?
+      description: For the simulation, the seed and the commit are enough.
+    validations:
+      required: true
