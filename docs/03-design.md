@@ -180,7 +180,7 @@ Each account has a counter `spent` that only grows with each approval, and `seen
 - For a big one, or the last of many small ones, the main bank saves the payment, sends the account's newest update directly to the backup, and answers when the backup has stored it.
 - One push confirms everything before it, because the update carries the full balance.
 
-The rule holds back the **answer**, not the payment. If the main bank crashes in between, the payment is saved but no shop has heard of it. The network tries again at the backup. If the backup got the update, it repeats the yes. If not, it decides itself, and the merge follows that.
+The rule holds back the **answer**, not the payment. If the main bank crashes in between, the payment is saved but no shop has heard of it. The network tries again at the backup. If the backup got the update, it repeats the yes, as long as the money is still there ([section 6](#6-when-the-backup-says-yes)). If not, it decides itself, and the merge follows that.
 
 **Example, with a ceiling of ₹2,000.** Riya has ₹50,000.
 
@@ -221,7 +221,7 @@ After a return, the cover starts at `UNCOVERED`.
 
 In one transaction, with the account row locked:
 
-1. If this bank has answered this payment ID, repeat that answer. If only the main bank has, repeat that one.
+1. If this bank has answered this payment ID, repeat that answer. If only the main bank has, repeat that one, but a yes only if the known balance still covers the backup's own approvals.
 2. If the account is unknown or frozen, say no. This no gets a number too, because the main bank may have said yes to an earlier try that nobody heard.
 3. `available` = last known balance − own approvals that are not inside that balance yet.
 4. Yes, if the amount fits into `available`. If the takeover was not covered, this account's approvals must also stay within the ceiling.
@@ -229,9 +229,11 @@ In one transaction, with the account row locked:
 
 For step 3, each update carries `mergedUpTo`: the last decision number that is already inside its balance. Without it, merged payments would be subtracted twice. A payment belongs to the number that decided it first, so a repeated yes does not subtract it again.
 
+**Why a known yes is checked again in step 1.** The main bank saves a yes for ₹50,000, holds it, and crashes. The backup does not know, and approves other payments for the same ₹50,000. Then the main bank comes back, and its late update brings that yes. The shop tries again. Repeating the yes would spend the money twice, with no limit at all. So the backup says no. This is safe: a shop that tries again has not heard the yes, and in the merge the newer try gives the money back. The first design did not check, and 2 of 100,000 simulated runs showed it ([ADR-014](adr/ADR-014-check-a-known-yes.md)).
+
 ### Why no account can go below −ceiling
 
-**Covered.** The true balance is at least the known balance minus the unseen spending, which is at most the ceiling. The backup approves at most the known balance. So the result is at least −ceiling.
+**Covered.** The true balance is at least the known balance minus the unseen spending, which is at most the ceiling. The backup approves at most the known balance. So the result is at least −ceiling. An update that arrives later can only lower the known balance, and a yes that it brings is repeated only if it still fits.
 
 **Not covered.** The main bank never approves more than its own balance. The backup approves at most the ceiling. So the result is again at least −ceiling.
 

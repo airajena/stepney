@@ -81,7 +81,7 @@ Also has a row for an account that the main bank never mentioned, once the backu
 | Table | Holds |
 |---|---|
 | `decisions` | Account, number, kind, payment, try, amount, term. Primary key `(account_id, number)`. Rows can only be added |
-| `payments` | The current answer of this bank for each payment, its newest try, and the number that decided it first |
+| `payments` | The current answer of this bank for each payment, its newest try, and the number that decided it first. That number is 0 if this bank only repeated the main bank, because the money is already missing from the known balance |
 | `known_answers` | Answers of the main bank with account and amount, from updates |
 | `gate` | One row: the term that is open, or none, and the last closed term |
 | `summaries` | One row for each closed term |

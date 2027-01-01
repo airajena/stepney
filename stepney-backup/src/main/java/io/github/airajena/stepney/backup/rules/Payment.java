@@ -6,7 +6,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * What the backup itself has answered for one payment ID.
  *
- * @param number the decision that decided it first. Repeated answers get numbers of their own.
+ * @param number the decision that decided it first. Repeated answers get numbers of their own. It is
+ *     {@link #TAKEN_BY_MAIN_BANK} if this bank only repeated the main bank.
  */
 public record Payment(
         String account, Money amount, State state, @Nullable Reason reason, int newestTry, long number) {
@@ -16,6 +17,9 @@ public record Payment(
         NO,
         CANCELLED
     }
+
+    /** Smaller than every decision, so the payment never counts as taken by the backup. */
+    static final long TAKEN_BY_MAIN_BANK = 0;
 
     public Payment {
         if (!amount.isPositive()) {

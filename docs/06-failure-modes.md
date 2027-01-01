@@ -52,6 +52,7 @@
 | N3 | An update arrives twice or late | The version decides | M5 |
 | N4 | A client library repeats a call on its own | Retries are off. A test counts the calls on the wire | M3 |
 | N5 | The confirmation of a push is lost | The main bank pushes again | M5 |
+| N6 | An update brings a yes of the main bank after the backup has spent the money | The next try gets a no, and the merge gives the money back (FR-35) | M2, M6 |
 
 ## 5. Outside the promise
 

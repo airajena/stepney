@@ -7,6 +7,7 @@ import io.github.airajena.stepney.permit.Cover;
 import io.github.airajena.stepney.permit.Money;
 import io.github.airajena.stepney.permit.Phase;
 import io.github.airajena.stepney.permit.SharedRecord;
+import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -112,14 +113,60 @@ class BackupRulesTest {
     }
 
     @Test
-    void whatTheMainBankAnsweredIsRepeatedWithoutADecision() {
+    void whatTheMainBankAnsweredIsRepeatedAndNumbered() {
         KnownAnswer yes = new KnownAnswer(RIYA, rupees(800), null);
         KnownAnswer no = new KnownAnswer(RIYA, rupees(800), Reason.ACCOUNT_FROZEN);
 
         assertThat(pay(view(0, 0), Usage.NONE, null, yes, 2, 800, COVERED))
-                .isEqualTo(new Outcome(Usage.NONE, null, null, null));
-        assertThat(pay(view(9_000, 0), Usage.NONE, null, no, 2, 800, COVERED).refusal())
+                .isEqualTo(new Outcome(
+                        // The money is already missing from the known balance, so nothing is taken here.
+                        new Usage(1, Money.ZERO, Money.ZERO, 0, false),
+                        new Payment(RIYA, rupees(800), Payment.State.YES, null, 2, 0),
+                        new Decision.Answered(1, 2, rupees(800), null),
+                        null));
+        assertThat(pay(view(9_000, 0), Usage.NONE, null, no, 2, 800, COVERED))
+                .isEqualTo(new Outcome(
+                        new Usage(1, Money.ZERO, Money.ZERO, 0, false),
+                        new Payment(RIYA, rupees(800), Payment.State.NO, Reason.ACCOUNT_FROZEN, 2, 0),
+                        new Decision.Answered(1, 2, rupees(800), Reason.ACCOUNT_FROZEN),
+                        Reason.ACCOUNT_FROZEN));
+    }
+
+    /** Found by seed 68217 of the simulation: the update came late, and the money was promised twice. */
+    @ParameterizedTest(name = "known balance ₹{0}, ₹{1} approved here: {2}")
+    @CsvSource({"500, 499, true", "500, 500, true", "500, 501, false", "0, 0, true", "-1, 0, false"})
+    void aYesOfTheMainBankIsRepeatedOnlyIfItStillFits(long balance, long open, boolean yes) {
+        KnownAnswer known = new KnownAnswer(RIYA, rupees(800), null);
+        Usage usage = new Usage(3, rupees(open), rupees(open), 0, false);
+
+        for (Limit limit : new Limit[] {COVERED, UNCOVERED}) {
+            Outcome outcome = pay(view(balance, 0), usage, null, known, 2, 800, limit);
+
+            assertThat(outcome.refusal()).isEqualTo(yes ? null : Reason.NOT_ENOUGH_MONEY);
+            assertThat(outcome.usage()).isEqualTo(new Usage(4, rupees(open), rupees(open), 0, false));
+            assertThat(outcome.decision()).isEqualTo(new Decision.Answered(4, 2, rupees(800), outcome.refusal()));
+        }
+    }
+
+    @Test
+    void aNoOfTheMainBankKeepsItsReasonAndAYesNeedsAKnownBalance() {
+        KnownAnswer no = new KnownAnswer(RIYA, rupees(800), Reason.ACCOUNT_FROZEN);
+        KnownAnswer yes = new KnownAnswer(RIYA, rupees(800), null);
+
+        assertThat(pay(view(-1, 0), Usage.NONE, null, no, 2, 800, COVERED).refusal())
                 .isEqualTo(Reason.ACCOUNT_FROZEN);
+        assertThat(pay(null, Usage.NONE, null, yes, 2, 800, COVERED).refusal()).isEqualTo(Reason.NOT_ENOUGH_MONEY);
+    }
+
+    @Test
+    void aRepeatedYesOfTheMainBankNeverCountsAsTakenHere() {
+        KnownAnswer yes = new KnownAnswer(RIYA, rupees(800), null);
+        Outcome repeated = pay(view(200, 0), Usage.NONE, null, yes, 2, 800, COVERED);
+        Payment payment = Objects.requireNonNull(repeated.payment());
+
+        assertThat(payment.takenAfter(0)).isEqualTo(Money.ZERO);
+        assertThat(cancel(view(200, 0), repeated.usage(), payment, yes, 800).usage())
+                .isEqualTo(new Usage(2, Money.ZERO, Money.ZERO, 0, false));
     }
 
     @Test

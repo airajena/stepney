@@ -30,8 +30,7 @@ public final class BackupRules {
             return repeat(usage, own, tryNumber);
         }
         if (known != null) {
-            // The main bank has this answer in its books, so there is nothing to merge.
-            return new Outcome(usage, null, null, known.refusal());
+            return repeatMainBank(accountId, view, usage, known, tryNumber);
         }
         Reason refusal = refusal(view, usage, amount, limit);
         Usage after = refusal == null ? usage.nextNumber().plus(amount) : usage.nextNumber();
@@ -118,6 +117,25 @@ public final class BackupRules {
                 after,
                 own.answeredAgain(tryNumber),
                 new Decision.Answered(after.lastNumber(), tryNumber, own.amount(), own.reason()),
+                refusal);
+    }
+
+    /**
+     * Repeats what the main bank has saved, but a yes only if it still fits. No shop has heard that yes, or there would
+     * be no new try. The update that tells of it may have come late, after this bank gave the same money to somebody
+     * else. Either way it is a decision, because the merge must know what the shop heard for which try.
+     */
+    private static Outcome repeatMainBank(
+            String accountId, @Nullable View view, Usage usage, KnownAnswer known, int tryNumber) {
+        // The known balance came with the answer or later. So the payment is already subtracted from it.
+        boolean fits = view != null && !usage.open().isAbove(view.balance());
+        Reason refusal = known.refusal() == null && !fits ? Reason.NOT_ENOUGH_MONEY : known.refusal();
+        Usage after = usage.nextNumber();
+        Payment.State state = refusal == null ? Payment.State.YES : Payment.State.NO;
+        return new Outcome(
+                after,
+                new Payment(accountId, known.amount(), state, refusal, tryNumber, Payment.TAKEN_BY_MAIN_BANK),
+                new Decision.Answered(after.lastNumber(), tryNumber, known.amount(), refusal),
                 refusal);
     }
 

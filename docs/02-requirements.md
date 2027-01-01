@@ -31,7 +31,7 @@ One home for every time and limit. The [design](03-design.md) explains why they 
 | ID | Requirement | Priority | Milestone |
 |---|---|---|---|
 | FR-1 | The network can ask for a payment with payment ID, try number, account and amount in paise. The answer is yes, or no with a reason. | Must | M4 |
-| FR-2 | The same payment ID gets the same answer, whichever bank is asked, as long as that bank knows the earlier answer. A different amount or account for the same ID is refused. | Must | M4, M6 |
+| FR-2 | The same payment ID gets the same answer, whichever bank is asked, as long as that bank knows the earlier answer. FR-35 is the only exception. A different amount or account for the same ID is refused. | Must | M4, M6 |
 | FR-3 | The bank saves the highest try number it has answered, also when it only repeats an answer, before the answer leaves. | Must | M1, M4 |
 | FR-4 | The network can cancel a payment. A cancellation of an unknown payment is accepted and remembered. | Must | M4, M6 |
 | FR-5 | The router sends each try to one bank, once. It never repeats a call. | Must | M3 |
@@ -68,6 +68,7 @@ One home for every time and limit. The [design](03-design.md) explains why they 
 | FR-32 | If the takeover was not covered, its approvals for one account must also stay within the ceiling. | Must | M1, M6 |
 | FR-33 | The amount counted against the ceiling starts again at zero only when the backup receives a balance that contains all its decisions. | Must | M1, M6 |
 | FR-34 | Every decision gets the next number of its account. Decisions are never changed. | Must | M6 |
+| FR-35 | It repeats a yes of the main bank only if the known balance, minus its own approvals that are not in it yet, is not below zero. Otherwise it says no. Either way this is a numbered decision. | Must | M1, M6 |
 
 ### Merge and return
 
