@@ -29,6 +29,14 @@ public record Money(long paise) implements Comparable<Money> {
         return paise < 0;
     }
 
+    public boolean isAbove(Money other) {
+        return paise > other.paise;
+    }
+
+    public static Money larger(Money a, Money b) {
+        return a.isAbove(b) ? a : b;
+    }
+
     @Override
     public int compareTo(Money other) {
         return Long.compare(paise, other.paise);

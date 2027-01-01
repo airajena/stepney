@@ -37,6 +37,14 @@ class MoneyTest {
         assertThat(ONE).isGreaterThan(Money.ZERO).isLessThan(LARGEST);
     }
 
+    @Test
+    void findsTheLargerOne() {
+        assertThat(ONE.isAbove(Money.ZERO)).isTrue();
+        assertThat(ONE.isAbove(ONE)).isFalse();
+        assertThat(Money.larger(ONE, Money.ZERO)).isEqualTo(ONE);
+        assertThat(Money.larger(Money.ZERO, ONE)).isEqualTo(ONE);
+    }
+
     @ParameterizedTest
     @CsvSource({
         "200000, ₹2000.00",
