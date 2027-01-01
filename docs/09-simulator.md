@@ -12,7 +12,7 @@ It keeps the promises of assumption A3, and nothing more:
 - After 2 to 6 tries it gives up, sends a cancellation, and repeats that every 2.5 seconds until a bank accepts it.
 - It chooses one of the two routers at random.
 
-Each try can be slow, get lost on the way there, or get lost on the way back. In the seeded simulation, about one message in 25 takes between 0.5 and 15 seconds.
+Each try can be slow, get lost on the way there, or get lost on the way back. In the seeded simulation, about one message in 50 takes between 0.5 and 15 seconds.
 
 ## 2. The customers
 
@@ -23,7 +23,7 @@ Each try can be slow, get lost on the way there, or get lost on the way back. In
 | Amount | Median ₹300, one in ten above ₹1,200 | Decides how many payments are held |
 | Short of money | 5% of accounts | If nobody is short of money, every backup looks safe |
 | Busy accounts | 10 accounts get 5% of all payments | Finds lock problems |
-| People who abuse the gap | 20 | They empty the account just before the crash, and try again after it |
+| People who abuse the gap | 20 | They empty the account just before the crash, and then try the whole amount and each known limit |
 
 These values are invented. Every result names the ones it used.
 
@@ -49,8 +49,11 @@ For each payment: every try with its time, every answer with bank, term and time
 ```bash
 ./gradlew :stepney-sim:simulate --args="--seed 42"          # one run, event by event
 ./gradlew :stepney-sim:simulate --args="--seeds 100000"     # the guarantees
-./gradlew :stepney-sim:compare                              # the four designs
+./gradlew :stepney-sim:compare                              # the four designs (E1)
+./gradlew :stepney-sim:mistakes                             # how often each planted mistake is caught
 ./gradlew :stepney-system:systemTest                        # the real services
 ```
 
-These commands are the plan. They exist from the milestone that builds them.
+The first four exist. The last one comes with M9.
+
+In the seeded simulation there are six ordinary accounts and up to 900 payments in one run, because collisions find mistakes and size does not. The customers of section 2 are used by the comparison.

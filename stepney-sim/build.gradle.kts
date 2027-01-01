@@ -20,6 +20,14 @@ tasks.register<JavaExec>("simulate") {
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
 
+tasks.register<JavaExec>("compare") {
+    group = "application"
+    description = "Experiment E1: compares Stepney with three simpler backups"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass = "io.github.airajena.stepney.sim.Compare"
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+
 tasks.register<JavaExec>("mistakes") {
     group = "verification"
     description = "Counts how many of 1,000 random runs notice each planted mistake"
