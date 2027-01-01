@@ -16,6 +16,7 @@
 | M8 | One of two copies stops | The other one continues | M9 |
 | M9 | Crashes again during the merge | The backup continues. The merge goes on later from the same number | M8 |
 | M10 | Crashes right after the return | The backup takes over uncovered, with what is left of the ceiling | M2, M9 |
+| M11 | Works again, but was not allowed to answer until a moment ago | That silence does not count, so it is not closed again (FR-16) | M2, M7 |
 
 ## 2. The backup
 

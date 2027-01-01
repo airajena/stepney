@@ -21,4 +21,5 @@ include(
     "stepney-main",
     "stepney-permit",
     "stepney-referee",
+    "stepney-sim",
 )

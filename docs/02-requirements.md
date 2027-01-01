@@ -47,6 +47,7 @@ One home for every time and limit. The [design](03-design.md) explains why they 
 | FR-13 | A takeover starts by itself when the detector sees `BAD_SLOTS`, and only if the backup is healthy. | Must | M7 |
 | FR-14 | An engineer can start a takeover by hand. It follows the same steps and the same wait. | Must | M7 |
 | FR-15 | The return is started only by a person. | Must | M8 |
+| FR-16 | A slot counts only if the router was allowed to use the main bank in it. A bank that may not answer is not silent. | Must | M2, M7 |
 
 ### Keeping the backup informed
 

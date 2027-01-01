@@ -23,10 +23,10 @@ A checker that shares code with the thing it checks can be wrong in the same way
 
 | Guarantee | How it is checked |
 |---|---|
-| G1 | No heard answer carries an older term than one heard before it |
-| G2 | The lowest balance of each account, after each merge, is not below −ceiling |
-| G3, G5 | A payment is in the books as paid exactly if the last word was yes |
-| G4 | Balance = opening balance − all paid payments, for each account |
+| G1 | Each heard answer comes from the bank that was open at that moment, or open last |
+| G2 | At no moment have shops heard yes for more than the opening balance of an account plus the largest ceiling of the run |
+| G3, G5 | A payment is in the books as paid exactly if the last word was yes. A missing yes is G3 if the backup said it, otherwise G5 |
+| G4 | No payment took its amount more than once, and balance = opening balance − all ledger entries, for each account |
 | G6 | Database rights and triggers. A hash of old ledger rows does not change |
 
 ## 3. Rules and simulation (M1, M2)
@@ -36,36 +36,54 @@ A checker that shares code with the thing it checks can be wrong in the same way
 3. The ceiling: for any list of payments and confirmations, the sum of approvals that left and are not confirmed is never above it.
 4. The simulation runs the real rule classes of all services on a fake clock. Freezes can fall **between any two steps**, above all between a check and the action after it.
 5. Messages can take 15 seconds. The model found one mistake only because of that.
-6. A failure prints its seed, and the seed repeats the run with a full log. A seed that found a real bug stays in the build.
+6. Every second seed is a hard one: the link between the banks breaks just before the crash, flickers, or stays broken, and somebody empties an account before and after it.
+7. After the last fault, the system must come to rest: the main bank is open, and no payment is undecided.
+8. A failure prints its seed, and the seed repeats the run with a full log. If it was a real mistake, the sequence is written down by hand as a test, because seeds change their meaning when the simulation changes.
+
+### What the simulation found
+
+Result of M2: 100,000 seeds, no broken guarantee, in about three minutes on a laptop with 12 threads (2027-01-01). On the way there it found two mistakes in the design:
+
+| Found by | Mistake | Now |
+|---|---|---|
+| Almost every run | After a return, the referee saw the silence of the outage and closed the main bank again at once | FR-16 |
+| 2 of 100,000 runs | An update that came late made the backup repeat a yes, although it had given the money to somebody else | FR-35, [ADR-014](adr/ADR-014-check-a-known-yes.md) |
+
+**The first clean runs were misleading.** With the first set of random faults, four of the planted mistakes against G2 were never caught in 1,000 runs. Only then were the hard seeds added.
 
 ### Sequences written by hand
 
-Random runs hit some cases too rarely. These are written out step by step:
+Random runs hit some cases too rarely. These are written out step by step, in `SequenceTest`. The story is fixed, and the details differ over 200 seeds: which copy gets a message, how long a step takes. The real rules must survive all of them, and the planted mistake must fail in most.
 
-- Try 1 is stuck, try 2 gets a repeated yes from the main bank, a crash follows, try 1 arrives at the backup. The bank must have saved try 2.
-- A copy reads `UNCOVERED`, freezes, the record goes to `COVERED`, the copy wakes up and answers.
-- The referee stops in the middle of `TO_MAIN`, and the next one must not open the backup by mistake.
+- Try 1 is approved, but its answer is lost. Try 2 is stuck. Try 3 gets the same yes, and the shop hears it. A crash follows, and try 2 arrives at the backup, which says no. The bank must have saved try 3.
+- The link breaks, and the main bank crashes before the record says so.
+- One copy of the main bank still believes `UNCOVERED` when the record says `COVERED` again.
+- An update arrives after the backup has spent the money.
+- The return starts while the merge cannot reach the main bank.
+- Both referees stop in the middle of `TO_MAIN`, and the next one must not open the backup by mistake.
 
 ## 4. Planted mistakes
 
-A test suite that never fails proves nothing. Each mistake can be switched on in a test, and must be caught. The last column shows what the [early model](08-experiments.md#1-early-estimate) found in 1,000 runs each.
+A test suite that never fails proves nothing. Each mistake replaces one rule in a test, and must be caught. The last two columns show in how many of 1,000 random runs that happens. "By hand" means that a [sequence written by hand](#sequences-written-by-hand) catches it in at least half of its runs.
 
-| Mistake | Breaks | Caught by the model |
-|---|---|---:|
-| Open the backup without the wait | G1 | 308 |
-| Open the main bank without the wait | G1 | 540 |
-| Answer a big payment before the backup has stored it | G2 | 212 |
-| No limit in an uncovered backup | G2 | 73 |
-| `COVERED` again without the wait | G2 | 33 |
-| Stop holding answers without changing the record | G2 | 3 |
-| Reset the used ceiling when the merge ends | G2 | 1 |
-| Apply a decision twice | G4 | 1,000 |
-| Forget a cancellation of an unknown payment | G5 | 140 |
-| Always believe the backup | G5 | 8 |
-| Keep a yes although the shop was told no | G5 | 3 |
-| Repeat an answer without saving the new try | G5 | **0** |
+| Mistake | Breaks | [Early model](08-experiments.md#1-early-estimate) | Simulation | By hand |
+|---|---|---:|---:|---|
+| Open the backup without the wait | G1 | 308 | 218 | |
+| Open the main bank without the wait | G1 | 540 | 56 | |
+| Answer a big payment before the backup has stored it | G2 | 212 | 9 | ✅ |
+| No limit in an uncovered backup | G2 | 73 | 156 | |
+| `COVERED` again without the wait | G2 | 33 | 2 | ✅ |
+| Stop holding answers without changing the record | G2 | 3 | 1 | ✅ |
+| Reset the used ceiling when the merge ends | G2 | 1 | 17 | |
+| Repeat a late yes of the main bank without checking it | G2 | not known | **0** | ✅ |
+| Open the main bank without comparing totals | G3 | not tried | **0** | ✅ |
+| Apply a decision twice | G4 | 1,000 | 980 | |
+| Forget a cancellation of an unknown payment | G5 | 140 | 106 | |
+| Always believe the backup | G5 | 8 | 3 | |
+| Keep a yes although the shop was told no | G5 | 3 | 17 | |
+| Repeat an answer without saving the new try | G5 | **0** | **0** | ✅ |
 
-The last row is why the sequences in section 3 exist. The mistake is real on paper, but 1,000 random runs did not hit it. Rows with 1, 3 or 8 show that dozens of runs are far too few.
+`./gradlew :stepney-sim:mistakes` prints the fourth column. Mistakes without a sequence must be caught within the 10,000 seeds of each build. Rows with 0 to 3 show that even thousands of random runs are not enough on their own.
 
 Mistakes are planted through test-only classes, never through a switch in production code.
 

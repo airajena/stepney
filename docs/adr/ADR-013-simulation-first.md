@@ -20,7 +20,7 @@ The rules take time as a parameter and know no framework. The seeded simulation 
 
 ## Consequences
 
-- A small Python model has already found two mistakes in the design.
+- A small Python model has already found two mistakes in the design, and the Java simulation found two more.
 - The simulation does not replace the tests with real parts.
 
 **We would reconsider if** the rules could not be separated from the database without becoming artificial.

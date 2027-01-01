@@ -2,7 +2,7 @@
 
 > A map of the documents: what each one answers, and the order to read them in.
 
-Stepney is planned before it is built. A small model found two mistakes in the first draft before any code existed ([experiments §1](08-experiments.md#1-early-estimate)).
+Stepney is planned before it is built. A small model found two mistakes in the first draft before any code existed ([experiments §1](08-experiments.md#1-early-estimate)). The simulation of the real rules found two more before any service existed ([test plan §3](07-test-plan.md#3-rules-and-simulation-m1-m2)).
 
 | # | Document | What it answers |
 |---|---|---|

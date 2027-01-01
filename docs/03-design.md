@@ -136,6 +136,8 @@ Each router counts, per half second, how many tries got a reply from the main ba
 
 The test calls come from the routers and not from the referee, because what counts is whether payments can reach the main bank. If no router reports, nothing is concluded.
 
+**A slot counts only if the router was allowed to use the main bank in it.** During an outage the main bank answers nothing, because it may not. Without this rule, the first thing the referee saw after a return was four bad slots, and it closed the main bank again at once. The simulation found this in almost every run.
+
 Four bad slots in a row start the takeover, if the backup is healthy. Only this direction is automatic, so the system cannot swing back and forth.
 
 ### From the backup to the main bank
