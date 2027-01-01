@@ -300,7 +300,7 @@ stepney-system      tests of the whole system
 ```
 
 - Each service keeps its rules in a package `rules`: plain Java, time as a parameter, no framework. The seeded simulation runs exactly these classes.
-- The two banks share only `stepney-contract` and `stepney-permit`. The build fails if one depends on the other (NFR-10). They do share Java, Spring Boot and PostgreSQL, so a bug in one of those could stop both.
+- The two banks share only `stepney-contract` and `stepney-permit`. The build fails if one depends on the other, directly or through a third module (NFR-10). They do share Java, Spring Boot and PostgreSQL, so a bug in one of those could stop both.
 
 | Part | Choice |
 |---|---|
