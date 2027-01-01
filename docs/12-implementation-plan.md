@@ -15,7 +15,7 @@
 | # | Milestone | Status |
 |---|---|---|
 | — | Documents | ✅ |
-| M0 | Build and CI | |
+| M0 | Build and CI | ✅ |
 | M1 | The rules | |
 | M2 | Simulation and comparison | |
 | | **Stop and decide** | |

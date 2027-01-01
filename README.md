@@ -4,7 +4,7 @@
 
 A *stepney* is a car's spare wheel in India: smaller than the real one, but it keeps you moving.
 
-> **Status: planned.** The documents are complete and a small model has tested the idea. The Java code starts with [M0](docs/12-implementation-plan.md). Times and speeds below are targets, not measurements.
+> **Status: at the beginning.** The documents are complete, a small model has tested the idea, and the build is ready. The banks are not built yet: the [plan](docs/12-implementation-plan.md) shows what is done. Times and speeds are targets, not measurements.
 
 ## The problem
 
@@ -61,6 +61,15 @@ cd docs/model
 python switchover_model.py full 0 200       # the design
 python switchover_model.py nohold+ 0 200    # the same without one safety rule
 python compare_designs.py                   # the comparison
+```
+
+## Build it
+
+You need Git and any JDK from 17 on. Gradle downloads JDK 25 if it is missing.
+
+```bash
+./gradlew build            # all checks and tests
+./gradlew spotlessApply    # formats the code
 ```
 
 ## Documents
