@@ -4,7 +4,7 @@
 
 A *stepney* is a car's spare wheel in India: smaller than the real one, but it keeps you moving.
 
-> **Status: at the beginning.** The documents are complete, a small model has tested the idea, and the rules are written and tested in plain Java. The services are not built yet: the [plan](docs/12-implementation-plan.md) shows what is done. Times and speeds are targets, not measurements.
+> **Status: at the beginning.** The documents are complete, and the rules are written in plain Java and hold in 100,000 simulated runs. The services are not built yet: the [plan](docs/12-implementation-plan.md) shows what is done. Times and speeds are targets, not measurements.
 
 ## The problem
 
@@ -21,20 +21,23 @@ A backup that trusts its old balance loses ₹50,000. A backup with a small safe
 
 ## Is it better than something simpler?
 
-An early estimate with invented customers, for an outage of ten minutes. Some of them try to spend their money twice on purpose:
+200 simulated outages of ten minutes, with invented customers. 20 of them know about the gap and try to spend their money twice:
 
-| Backup | Good payments saved | Worst account overspent by |
-|---|---:|---:|
-| Fixed ₹500, balance unknown | 64% | ₹458 |
-| Trusts its old balance | 100% | ₹50,000 |
-| Old balance and a limit of ₹2,000 | 95% | ₹1,880 |
-| **Stepney** | 100% | ₹274 |
+| Backup | Good payments saved | Overspent per outage | Worst account |
+|---|---:|---:|---:|
+| Fixed ₹500, balance unknown | 64.0% | ₹29,701 | ₹500 |
+| Trusts its old balance | 100.0% | ₹1,000,016 | ₹50,000 |
+| Old balance and a limit of ₹2,000 | 94.6% | ₹40,010 | ₹2,000 |
+| **Stepney** | 100.0% | ₹7 | ₹274 |
+| **Stepney,** link broken before the crash | 94.6% | ₹40,186 | ₹2,000 |
 
-The price is that about 5% of normal payments wait until the backup has stored them. If the link between the banks was already broken before the crash, Stepney is no better than the third row. The [experiments](docs/08-experiments.md) say how this was computed.
+The price is that about 4% of normal payments wait until the backup has stored them. The last row is the honest one: without a working link, Stepney is only as good as the simple limit. The [experiments](docs/08-experiments.md#e1-the-four-designs-with-the-real-rules) show more cases.
 
 ## Does it hold?
 
-In a model with crashes, freezes, broken links and messages that are 15 seconds late, 6,000 runs kept every guarantee. Removing one safety rule at a time broke them in 11 of 12 cases. The [test plan](docs/07-test-plan.md#4-planted-mistakes) shows the twelfth and what we do about it.
+The real rule classes run on a simulated clock, with crashes, freezes, broken links and messages that are 15 seconds late. 100,000 runs kept every guarantee. Then one rule at a time is broken on purpose, and the tests must notice: they catch [all 14 mistakes](docs/07-test-plan.md#4-planted-mistakes).
+
+On the way, the simulation found two mistakes in the design itself. One of them appeared in [2 of 100,000 runs](docs/adr/ADR-014-check-a-known-yes.md) and could have promised ₹50,000 twice.
 
 ## How it is built
 
@@ -52,24 +55,15 @@ flowchart LR
 
 Java 25 · Spring Boot · gRPC · PostgreSQL · etcd · Docker · Prometheus
 
-## Try the model
-
-You need only Python 3:
-
-```bash
-cd docs/model
-python switchover_model.py full 0 200       # the design
-python switchover_model.py nohold+ 0 200    # the same without one safety rule
-python compare_designs.py                   # the comparison
-```
-
-## Build it
+## Try it
 
 You need Git and any JDK from 17 on. Gradle downloads JDK 25 if it is missing.
 
 ```bash
-./gradlew build            # all checks and tests
-./gradlew spotlessApply    # formats the code
+./gradlew build                                           # all checks and tests
+./gradlew :stepney-sim:simulate --args="--seed 42"        # one run, event by event
+./gradlew :stepney-sim:simulate --args="--seeds 10000"    # many runs, in seconds
+./gradlew :stepney-sim:compare                            # the table above, and more
 ```
 
 ## Documents

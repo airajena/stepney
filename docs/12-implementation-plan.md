@@ -17,8 +17,8 @@
 | — | Documents | ✅ |
 | M0 | Build and CI | ✅ |
 | M1 | The rules | ✅ |
-| M2 | Simulation and comparison | |
-| | **Stop and decide** | |
+| M2 | Simulation and comparison | ✅ |
+| | **Stop and decide** | ✅ Go on |
 | M3 | Record, permission, referee, router | |
 | M4 | Main bank | |
 | M5 | Updates and the ceiling | |
@@ -51,6 +51,14 @@ The scheduler, all parts in memory running the real rules, the checker, planted 
 
 Is Stepney clearly better than a backup with old balances and a limit (design C), also when the link is broken part of the time? If yes, go on. If not, write down why, and stop or change the design.
 
+**Answer (2027-01-01): yes, go on.** From [E1](08-experiments.md#e1-the-four-designs-with-the-real-rules):
+
+- Covered, Stepney saves 100% of the good payments. C saves 94.6% in ten minutes and 83.5% in an hour.
+- 20 people who abuse the gap cost ₹40,010 in C and ₹7 in Stepney.
+- With a link that is broken 20% of the time, Stepney still saves 98.9%.
+
+Against it: if the link breaks seconds before the crash, all the extra work gains nothing over C, and about 4% of normal payments wait on every normal day. E3 must show that this wait is short. If it is not, the question is open again.
+
 ### M3. Record, permission, referee, router
 
 Real etcd with three nodes, two dummy banks, a first simulator.
@@ -73,7 +81,7 @@ Outbox, background sending, direct push, held answers, cover.
 
 Known balances, decisions, used ceiling, gate.
 
-**Done when** FR-30 to FR-34 pass on a real PostgreSQL.
+**Done when** FR-30 to FR-35 pass on a real PostgreSQL.
 
 ### M7. Takeover
 
