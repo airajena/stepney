@@ -4,7 +4,19 @@
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 
 plugins {
-    id("stepney.java-conventions")
+    id("stepney.rules-conventions")
+}
+
+pitest {
+    // stepney-main keeps its rules in io.github.airajena.stepney.main.rules, and so on.
+    targetClasses = listOf("io.github.airajena.stepney.${project.name.removePrefix("stepney-")}.rules.*")
+    // Until every service has its rules.
+    failWhenNoMutations = false
+}
+
+dependencies {
+    "implementation"(project(":stepney-permit"))
+    "testImplementation"(testFixtures(project(":stepney-permit")))
 }
 
 val checkModuleBoundaries = tasks.register<CheckModuleBoundaries>("checkModuleBoundaries") {

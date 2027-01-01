@@ -3,7 +3,3 @@
 plugins {
     id("stepney.service-conventions")
 }
-
-dependencies {
-    implementation(project(":stepney-permit"))
-}

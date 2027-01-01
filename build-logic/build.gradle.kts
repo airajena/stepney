@@ -5,5 +5,6 @@ plugins {
 dependencies {
     implementation(libs.plugin.errorprone)
     implementation(libs.plugin.nullaway)
+    implementation(libs.plugin.pitest)
     implementation(libs.plugin.spotless)
 }
