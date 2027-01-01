@@ -16,7 +16,7 @@
 |---|---|---|
 | — | Documents | ✅ |
 | M0 | Build and CI | ✅ |
-| M1 | The rules | |
+| M1 | The rules | ✅ |
 | M2 | Simulation and comparison | |
 | | **Stop and decide** | |
 | M3 | Record, permission, referee, router | |

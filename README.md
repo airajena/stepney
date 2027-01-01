@@ -4,7 +4,7 @@
 
 A *stepney* is a car's spare wheel in India: smaller than the real one, but it keeps you moving.
 
-> **Status: at the beginning.** The documents are complete, a small model has tested the idea, and the build is ready. The banks are not built yet: the [plan](docs/12-implementation-plan.md) shows what is done. Times and speeds are targets, not measurements.
+> **Status: at the beginning.** The documents are complete, a small model has tested the idea, and the rules are written and tested in plain Java. The services are not built yet: the [plan](docs/12-implementation-plan.md) shows what is done. Times and speeds are targets, not measurements.
 
 ## The problem
 
