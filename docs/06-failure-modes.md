@@ -10,7 +10,7 @@
 | M2 | Freezes and wakes up | Its late answers are ignored. What it saved meanwhile is settled by the merge | M2, M7 |
 | M3 | Slow, but alive | Counts as silent if most replies take longer than a second | M7 |
 | M4 | Pauses for up to 2 s | No switch | M7 |
-| M5 | Healthy, but the routers cannot reach it | The same as a crash. Costs seconds, not correctness | M7 |
+| M5 | Healthy, but the routers cannot reach it | The same as a crash, also when there are few payments: the routers make the test calls. Costs seconds, not correctness | M7 |
 | M6 | Cannot reach etcd | Its permission runs out, it stops, the referee switches | M3, M7 |
 | M7 | Approves, then crashes before answering | The next try goes to the backup. The newest try counts | M2, M8 |
 | M8 | One of two copies stops | The other one continues | M9 |
@@ -38,9 +38,10 @@
 | R4 | Referee freezes, then writes | Its change is refused, because the record has changed since | M3 |
 | R5 | One etcd node stops | Work continues | M3 |
 | R6 | Two etcd nodes stop | Both banks stop within 3 s. Alert | M3 |
-| R7 | A router stops | The network uses the other one | M9 |
-| R8 | The merge service stops | Starts again, continues | M8 |
-| R9 | The totals do not match at the return | The backup is opened again. A person looks at it | M8 |
+| R7 | No router reports to the referee | No conclusion, no switch. Alert | M7 |
+| R8 | A router stops | The network uses the other one | M9 |
+| R9 | The merge service stops | Starts again, continues | M8 |
+| R10 | The totals do not match at the return | The backup is opened again. A person looks at it | M8 |
 
 ## 4. Messages
 

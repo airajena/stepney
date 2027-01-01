@@ -127,12 +127,14 @@ The main bank's clock and behaviour do not appear in this argument. It may freez
 
 ### When to switch
 
-Each router counts, per half second, how many tries got a reply within one second. A "no" is a reply. The referee adds up the counts.
+Each router counts, per half second, how many tries got a reply from the main bank within one second. A "no" is a reply. It also makes a test call that writes to the main bank's database. The referee adds up what the routers report.
 
 | Situation | A slot is bad when |
 |---|---|
-| At least 20 tries in the last four slots | Fewer than half were answered |
-| Fewer | The referee's own test call, which writes to the main bank's database, got no reply within a second |
+| At least 20 tries in the last four slots | Fewer than half of its tries were answered |
+| Fewer tries, or none in this slot | No router got a reply to its test call |
+
+The test calls come from the routers and not from the referee, because what counts is whether payments can reach the main bank. If no router reports, nothing is concluded.
 
 Four bad slots in a row start the takeover, if the backup is healthy. Only this direction is automatic, so the system cannot swing back and forth.
 
@@ -220,12 +222,12 @@ After a return, the cover starts at `UNCOVERED`.
 In one transaction, with the account row locked:
 
 1. If this bank has answered this payment ID, repeat that answer. If only the main bank has, repeat that one.
-2. If the account is unknown or frozen, say no.
+2. If the account is unknown or frozen, say no. This no gets a number too, because the main bank may have said yes to an earlier try that nobody heard.
 3. `available` = last known balance − own approvals that are not inside that balance yet.
 4. Yes, if the amount fits into `available`. If the takeover was not covered, this account's approvals must also stay within the ceiling.
 5. Save the decision with the account's next number: 1, 2, 3 …
 
-For step 3, each update carries `mergedUpTo`: the last decision number that is already inside its balance. Without it, merged payments would be subtracted twice.
+For step 3, each update carries `mergedUpTo`: the last decision number that is already inside its balance. Without it, merged payments would be subtracted twice. A payment belongs to the number that decided it first, so a repeated yes does not subtract it again.
 
 ### Why no account can go below −ceiling
 
@@ -299,7 +301,7 @@ stepney-sim         seeded simulation, comparison, and the simulator as a progra
 stepney-system      tests of the whole system
 ```
 
-- Each service keeps its rules in a package `rules`: plain Java, time as a parameter, no framework. The seeded simulation runs exactly these classes.
+- Each service keeps its rules in a package `rules`, and the shared ones are in `stepney-permit`: plain Java, time as a parameter, no framework. An architecture test checks this. The seeded simulation runs exactly these classes.
 - The two banks share only `stepney-contract` and `stepney-permit`. The build fails if one depends on the other, directly or through a third module (NFR-10). They do share Java, Spring Boot and PostgreSQL, so a bug in one of those could stop both.
 
 | Part | Choice |

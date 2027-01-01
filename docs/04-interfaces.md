@@ -104,6 +104,7 @@ message Decision {
   int32  try_number   = 5;
   int64  amount_paise = 6;
   int64  term         = 7;
+  Reason reason       = 8;   // only for NO
 }
 ```
 
@@ -125,12 +126,12 @@ Each change is a transaction: "if the key still has the revision that I read, th
 
 An unknown value or a field that cannot be read counts as **no permission**.
 
-## 6. Between the referee and the others
+## 6. Watching and switching
 
 | Call | On | Purpose |
 |---|---|---|
-| `Counts` | Router | Tries and replies per half second |
-| `Probe` | Main bank | Writes one row and reads it back |
+| `Counts` | Router | Per half second: tries, replies, and whether its test call was answered |
+| `Probe` | Main bank | The test call of the routers. Writes one row and reads it back |
 | `Ready` | Backup bank | Database writable, last update, permission readable |
 | `AskForCover` | Referee | The main bank asks to go `UNCOVERED` or `REJOINING` |
 | `LargestUnseen` | Main bank | The largest unseen spending of any account, read at the time of the call |
