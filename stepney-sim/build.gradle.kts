@@ -6,6 +6,7 @@ plugins {
 
 dependencies {
     implementation(project(":stepney-backup"))
+    implementation(project(":stepney-contract"))
     implementation(project(":stepney-main"))
     implementation(project(":stepney-permit"))
     implementation(project(":stepney-referee"))
@@ -25,6 +26,14 @@ tasks.register<JavaExec>("compare") {
     description = "Experiment E1: compares Stepney with three simpler backups"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "io.github.airajena.stepney.sim.Compare"
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+
+tasks.register<JavaExec>("network") {
+    group = "application"
+    description = "Sends payments to running routers: --args=\"127.0.0.1:7001 50\""
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass = "io.github.airajena.stepney.sim.live.RunNetwork"
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
 

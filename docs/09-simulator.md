@@ -51,9 +51,12 @@ For each payment: every try with its time, every answer with bank, term and time
 ./gradlew :stepney-sim:simulate --args="--seeds 100000"     # the guarantees
 ./gradlew :stepney-sim:compare                              # the four designs (E1)
 ./gradlew :stepney-sim:mistakes                             # how often each planted mistake is caught
+./gradlew :stepney-sim:network --args="127.0.0.1:7001 50"   # 50 payments a second to running routers
 ./gradlew :stepney-system:systemTest                        # the real services
 ```
 
-The first four exist. The last one comes with M9.
+All but the last one exist. That comes with M9.
+
+`network` is the payment network of section 1 for real services. Until M9 its customers are simple, and it keeps the answer key in memory.
 
 In the seeded simulation there are six ordinary accounts and up to 900 payments in one run, because collisions find mistakes and size does not. The customers of section 2 are used by the comparison.
