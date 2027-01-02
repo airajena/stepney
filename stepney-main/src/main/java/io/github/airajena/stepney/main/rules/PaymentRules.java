@@ -34,6 +34,24 @@ public final class PaymentRules {
         return new Outcome(after, Payment.yes(accountId, amount, tryNumber, after.spent()));
     }
 
+    /** A no that is also saved, so that the next try hears the same, even if the account is opened in between (FR-2). */
+    public static Payment payFromUnknownAccount(
+            String accountId, @Nullable Payment before, int tryNumber, Money amount) {
+        if (before == null) {
+            return Payment.no(accountId, amount, tryNumber, Reason.ACCOUNT_UNKNOWN);
+        }
+        requireSame(before, accountId, amount);
+        return before.answeredAgain(tryNumber);
+    }
+
+    /** Remembered like any other cancellation (FR-4). There is no money to give back. */
+    public static Payment cancelForUnknownAccount(String accountId, @Nullable Payment before, Money amount) {
+        if (before != null) {
+            requireSame(before, accountId, amount);
+        }
+        return Payment.cancelled(accountId, amount);
+    }
+
     /** An unknown payment is saved as cancelled, so that it is refused if it arrives later (FR-4). */
     public static Outcome cancel(String accountId, Account account, @Nullable Payment before, Money amount) {
         if (before == null) {

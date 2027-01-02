@@ -49,6 +49,41 @@ class PaymentRulesTest {
     }
 
     @Test
+    void onlyARealChangeOfTheFreezeIsANewVersion() {
+        Account open = Account.open(rupees(1_000));
+        Account frozen = open.freeze();
+
+        assertThat(frozen.freeze()).isEqualTo(frozen);
+        assertThat(open.unfreeze()).isEqualTo(open);
+        assertThat(frozen.unfreeze()).isEqualTo(new Account(rupees(1_000), false, 2, Money.ZERO, Money.ZERO, 0));
+    }
+
+    @Test
+    void anUnknownAccountGetsANoThatIsRepeated() {
+        Payment no = PaymentRules.payFromUnknownAccount(RIYA, null, 2, rupees(5));
+
+        assertThat(no).isEqualTo(new Payment(RIYA, rupees(5), Payment.State.NO, Reason.ACCOUNT_UNKNOWN, 2, Money.ZERO));
+        assertThat(PaymentRules.payFromUnknownAccount(RIYA, no, 3, rupees(5)).newestTry())
+                .isEqualTo(3);
+        assertThatThrownBy(() -> PaymentRules.payFromUnknownAccount(RIYA, no, 3, rupees(6)))
+                .isInstanceOf(ContradictionException.class);
+    }
+
+    @Test
+    void aCancellationForAnUnknownAccountIsRemembered() {
+        Payment cancelled = PaymentRules.cancelForUnknownAccount(RIYA, null, rupees(5));
+
+        assertThat(cancelled.state()).isEqualTo(Payment.State.CANCELLED);
+        assertThat(PaymentRules.cancelForUnknownAccount(RIYA, cancelled, rupees(5)))
+                .isEqualTo(cancelled);
+        assertThat(PaymentRules.payFromUnknownAccount(RIYA, cancelled, 1, rupees(5))
+                        .refusal())
+                .isEqualTo(Reason.ALREADY_CANCELLED);
+        assertThatThrownBy(() -> PaymentRules.cancelForUnknownAccount("asha", cancelled, rupees(5)))
+                .isInstanceOf(ContradictionException.class);
+    }
+
+    @Test
     void aRepeatedPaymentGetsTheOldAnswerAndTheNewTryIsSaved() {
         Outcome first = PaymentRules.pay(RIYA, Account.open(rupees(1_000)), null, 1, rupees(800));
 

@@ -28,8 +28,13 @@ public record Account(Money balance, boolean frozen, long version, Money spent, 
         return new Account(balance, frozen, version, spent, Money.larger(seen, spentInUpdate), mergedUpTo);
     }
 
+    /** Freezing a frozen account changes nothing. */
     public Account freeze() {
-        return new Account(balance, true, version + 1, spent, seen, mergedUpTo);
+        return frozen ? this : new Account(balance, true, version + 1, spent, seen, mergedUpTo);
+    }
+
+    public Account unfreeze() {
+        return frozen ? new Account(balance, false, version + 1, spent, seen, mergedUpTo) : this;
     }
 
     /** What shops may have heard of and the backup does not know. */
