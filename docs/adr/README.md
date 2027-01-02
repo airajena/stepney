@@ -18,5 +18,6 @@ One short file for each decision that would be hard to change or surprising to a
 | [012](ADR-012-plain-foundations.md) | Whole paise, plain SQL, platform threads | Accepted |
 | [013](ADR-013-simulation-first.md) | Try the rules in a simulation before building services | Accepted |
 | [014](ADR-014-check-a-known-yes.md) | The backup checks a yes of the main bank before it repeats it | Accepted |
+| [015](ADR-015-own-etcd-calls.md) | Two etcd calls of our own instead of a client library | Accepted |
 
 **Changing a decision:** write a new record that supersedes the old one, and change only the status line of the old one.

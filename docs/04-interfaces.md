@@ -124,7 +124,7 @@ Key `/stepney/record`, value JSON:
 | `ceilingPaise` | The ceiling |
 | `reason`, `by` | For people. No rule reads them |
 
-Each change is a transaction: "if the key still has the revision that I read, then write". The same transaction adds a line under `/stepney/history/`.
+Each change is a transaction: "if the key still has the revision that I read, then write". The same transaction adds a line under `/stepney/history/`, with the revision that was replaced as its name.
 
 An unknown value or a field that cannot be read counts as **no permission**.
 

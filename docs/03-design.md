@@ -80,11 +80,11 @@ stateDiagram-v2
 
 - **Only the referee writes it,** and only if nobody else has changed it since it was read. Two referee copies can act at the same time without harm, and need no election.
 - **The phase names the direction.** A referee that restarts in the middle of a switch knows which switch it is.
-- **Reads are linearizable,** so they never return an old value. A watch is only a hint to read again.
+- **Reads are linearizable,** so they never return an old value.
 
 ### Permission that runs out
 
-Each copy of the router and of the banks reads the record every 0.5 s. A read gives permission for **3 seconds, counted from before the read was sent**. If reads fail, the permission runs out and the copy stops by itself. Time is measured with `System.nanoTime()`, so changing the clock does nothing.
+Each copy of the router and of the banks reads the record every 0.5 s. A read gives permission for **3 seconds, counted from before the read was sent**. Each read goes to the next etcd node and does not wait for the one before, so a node that hangs does not cost the permission ([ADR-015](adr/ADR-015-own-etcd-calls.md)). If reads fail, the permission runs out and the copy stops by itself. Time is measured with `System.nanoTime()`, so changing the clock does nothing.
 
 ## 4. The switches
 
