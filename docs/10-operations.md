@@ -11,6 +11,8 @@
 | For development | One of each service | about 1.5 GB |
 | The real arrangement | Two of router, referee and both banks | about 2.5 GB |
 
+The record must exist before anything answers. It is created once, by hand, by starting the referee with `--create-record`. A referee never creates a missing record by itself: if etcd has lost its data, nobody may simply begin again with the main bank ([see below](#etcd-has-lost-its-data)).
+
 The whole-system tests start the services as normal processes, and only etcd and PostgreSQL in Docker.
 
 ## 2. What we watch
