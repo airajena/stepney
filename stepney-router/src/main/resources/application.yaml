@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: stepney-router
+  main:
+    banner-mode: "off"
+
+# Health and measurements, for us and not for the payment network.
+server:
+  address: ${STEPNEY_ADDRESS:127.0.0.1}
+  port: ${STEPNEY_MANAGEMENT_PORT:9101}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+      discovery:
+        enabled: false
+
+stepney:
+  router:
+    address: ${STEPNEY_ADDRESS:127.0.0.1}
+    port: ${STEPNEY_PORT:7001}
+    etcd: ${STEPNEY_ETCD:127.0.0.1:2379}
+    main-bank: ${STEPNEY_MAIN_BANK:127.0.0.1:7011}
+    backup-bank: ${STEPNEY_BACKUP_BANK:127.0.0.1:7021}

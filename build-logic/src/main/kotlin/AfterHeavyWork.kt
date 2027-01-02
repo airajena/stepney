@@ -4,6 +4,6 @@ import org.gradle.api.tasks.testing.Test
 fun Test.runAfterHeavyWork() {
     mustRunAfter(
         ":stepney-backup:pitest", ":stepney-main:pitest", ":stepney-permit:pitest", ":stepney-referee:pitest",
-        ":stepney-sim:test",
+        ":stepney-router:pitest", ":stepney-sim:test",
     )
 }
