@@ -3,8 +3,6 @@ package io.github.airajena.stepney.router;
 import io.github.airajena.stepney.contract.net.RunningServer;
 import io.github.airajena.stepney.permit.etcd.PermissionKeeper;
 import io.github.airajena.stepney.permit.etcd.RecordStore;
-import io.micrometer.core.instrument.Gauge;
-import io.micrometer.core.instrument.binder.MeterBinder;
 import java.io.IOException;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -28,15 +26,6 @@ public class RouterApplication {
     @Bean
     PermissionKeeper permissionKeeper(RecordStore store) {
         return new PermissionKeeper(store);
-    }
-
-    @Bean
-    MeterBinder permissionLeft(PermissionKeeper permissions) {
-        return registry -> Gauge.builder(
-                        "stepney.permission.left", permissions, p -> p.left().toMillis() / 1_000.0)
-                .description("How long this copy may go on if etcd does not answer from now on")
-                .baseUnit("seconds")
-                .register(registry);
     }
 
     @Bean

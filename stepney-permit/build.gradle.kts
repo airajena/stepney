@@ -9,6 +9,7 @@ dependencies {
     implementation(project(":stepney-contract"))
     implementation(platform(libs.spring.boot.bom))
     implementation(libs.jackson.databind)
+    implementation(libs.micrometer.core)
     implementation(libs.slf4j.api)
 
     testFixturesApi(libs.archunit)

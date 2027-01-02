@@ -3,6 +3,9 @@ package io.github.airajena.stepney.permit.etcd;
 import io.github.airajena.stepney.permit.FixedTimes;
 import io.github.airajena.stepney.permit.Permission;
 import io.github.airajena.stepney.permit.SharedRecord;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.binder.MeterBinder;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.Executors;
@@ -17,7 +20,7 @@ import org.slf4j.LoggerFactory;
  * Reads the record twice a second and knows whether this copy may answer. If reads fail, the permission runs out by
  * itself (FR-11).
  */
-public final class PermissionKeeper implements AutoCloseable {
+public final class PermissionKeeper implements MeterBinder, AutoCloseable {
 
     private static final Duration READ_EVERY = Duration.ofMillis(500);
 
@@ -53,6 +56,14 @@ public final class PermissionKeeper implements AutoCloseable {
         }
         Duration left = FixedTimes.PERMISSION.minusNanos(System.nanoTime() - permission.readStarted());
         return left.isNegative() ? Duration.ZERO : left;
+    }
+
+    @Override
+    public void bindTo(MeterRegistry registry) {
+        Gauge.builder("stepney.permission.left", this, k -> k.left().toMillis() / 1_000.0)
+                .description("How long this copy may go on if etcd does not answer from now on")
+                .baseUnit("seconds")
+                .register(registry);
     }
 
     @Override
