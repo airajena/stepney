@@ -19,7 +19,7 @@
 | M1 | The rules | ✅ |
 | M2 | Simulation and comparison | ✅ |
 | | **Stop and decide** | ✅ Go on |
-| M3 | Record, permission, referee, router | |
+| M3 | Record, permission, referee, router | ✅ |
 | M4 | Main bank | |
 | M5 | Updates and the ceiling | |
 | M6 | Backup bank | |
@@ -64,6 +64,12 @@ Against it: if the link breaks seconds before the crash, all the extra work gain
 Real etcd with three nodes, two dummy banks, a first simulator.
 
 **Done when** a dummy bank that freezes for 20 seconds and wakes up is never heard after the switch, and NFR-7 holds.
+
+**Result (2027-01-02),** with real etcd in Docker on one laptop:
+
+- The backup is heard about 6 seconds after the takeover is asked for. The dummy banks wake up after 20 seconds and send their old answers, and no shop hears one. Without the wait, a shop does hear the old bank.
+- The longest time without an answer was 62 ms with a frozen or killed etcd leader, and 104 ms without any referee.
+- With two etcd nodes gone, the last answer came after 2.8 seconds at most. Payments continued within 1.3 seconds after one node was back.
 
 ### M4. Main bank
 

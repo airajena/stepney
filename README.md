@@ -4,7 +4,7 @@
 
 A *stepney* is a car's spare wheel in India: smaller than the real one, but it keeps you moving.
 
-> **Status: at the beginning.** The documents are complete, and the rules are written in plain Java and hold in 100,000 simulated runs. The services are not built yet: the [plan](docs/12-implementation-plan.md) shows what is done. Times and speeds are targets, not measurements.
+> **Status: being built.** The rules are written in plain Java and hold in 100,000 simulated runs. Router and referee run with a real etcd, and the switch works between two dummy banks. The real banks are not built yet: the [plan](docs/12-implementation-plan.md) shows what is done. Times and speeds are targets, unless a date stands next to them.
 
 ## The problem
 
@@ -39,6 +39,8 @@ The real rule classes run on a simulated clock, with crashes, freezes, broken li
 
 On the way, the simulation found two mistakes in the design itself. One of them appeared in [2 of 100,000 runs](docs/adr/ADR-014-check-a-known-yes.md) and could have promised ₹50,000 twice.
 
+The switch is also tested with real services and three real etcd nodes. A bank freezes for 20 seconds just before it answers. When it wakes up, the backup is active, and [no shop hears the old answers](docs/12-implementation-plan.md#m3-record-permission-referee-router). Without the wait, one does.
+
 ## How it is built
 
 ```mermaid
@@ -57,7 +59,7 @@ Java 25 · Spring Boot · gRPC · PostgreSQL · etcd · Docker · Prometheus
 
 ## Try it
 
-You need Git and any JDK from 17 on. Gradle downloads JDK 25 if it is missing.
+You need Git and any JDK from 17 on. Gradle downloads JDK 25 if it is missing. The tests with a real etcd need Docker, and are skipped without it on Windows and macOS.
 
 ```bash
 ./gradlew build                                           # all checks and tests
