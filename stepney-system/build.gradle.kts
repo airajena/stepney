@@ -17,8 +17,6 @@ dependencies {
 }
 
 tasks.test {
-    // These measure time. Nothing else may run beside them.
-    runAfterHeavyWork()
-    mustRunAfter(":stepney-permit:test", ":stepney-referee:test", ":stepney-router:test")
+    usesDocker()
     testLogging { showStandardStreams = true }
 }

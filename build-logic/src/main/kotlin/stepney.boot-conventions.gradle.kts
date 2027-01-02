@@ -21,7 +21,7 @@ dependencies {
 }
 
 tasks.named<Test>("test") {
-    runAfterHeavyWork()
+    usesDocker()
     // Most of the time goes into starting Spring on a cold JVM, so compile quickly instead of well.
     jvmArgs("-XX:TieredStopAtLevel=1")
 }

@@ -26,5 +26,5 @@ pitest {
 }
 
 tasks.test {
-    runAfterHeavyWork()
+    usesDocker()
 }

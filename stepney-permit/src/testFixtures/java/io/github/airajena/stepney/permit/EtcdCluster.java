@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -50,11 +49,12 @@ public final class EtcdCluster implements AutoCloseable {
                 .withNetwork(network)
                 .withNetworkAliases(name)
                 .withExposedPorts(2379)
-                .withTmpFs(Map.of("/data", "rw"))
                 .withCommand(
                         "/usr/local/bin/etcd",
                         "--name=" + name,
                         "--data-dir=/data/etcd",
+                        // The data is thrown away. Keeping it in memory instead would cost 64 MB for each node.
+                        "--unsafe-no-fsync",
                         // Half of the defaults, so that choosing a new leader uses less of the 3 s of a permission.
                         "--heartbeat-interval=50",
                         "--election-timeout=500",
