@@ -89,6 +89,8 @@ Mistakes are planted through test-only classes, never through a switch in produc
 
 ## 5. Database and etcd (M3 to M8)
 
+The tests of M3 run router, referee and dummy banks, two copies each, against three real etcd nodes in Docker. A dummy bank freezes in the worst place: after it has checked its permission, and before it answers. **The same test without the wait must fail,** and it does: a shop hears the old bank after the new one.
+
 | Race or failure | Must hold |
 |---|---|
 | 50 payments at once on an account with money for 10 | Exactly 10 get a yes |
@@ -96,7 +98,8 @@ Mistakes are planted through test-only classes, never through a switch in produc
 | Two equal tries at once at two copies | One payment |
 | Gate closes while 20 payments are being decided | Each is either in the summary or refused |
 | Two referees, one switch | One term |
-| The etcd leader stops | No permission runs out |
+| The etcd leader freezes or is killed | No permission runs out |
+| A bank fails, or does not answer | The router has sent the try once |
 | The ledger is changed by hand | Refused by the database |
 
 ## 6. Whole system (M9)

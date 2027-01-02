@@ -24,4 +24,5 @@ include(
     "stepney-referee",
     "stepney-router",
     "stepney-sim",
+    "stepney-system",
 )

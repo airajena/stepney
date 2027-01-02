@@ -18,6 +18,7 @@ One home for every time and limit. The [design](03-design.md) explains why they 
 | `MARGIN` | 0.5 s | For clocks that run at slightly different speeds |
 | `FULL_WAIT` | 5.5 s | `PERMISSION` + `ANSWER_DEADLINE` + `MARGIN` |
 | `RETURN_WAIT` | 2.5 s | `ANSWER_DEADLINE` + `MARGIN` |
+| `LEADER_AFTER` | 0.5 s | A setting of etcd: without a sign of its leader for this long, it chooses a new one |
 | `SLOT` | 0.5 s | Length of one slot of the failure detector |
 | `SILENT_AFTER` | 1 s | A try without any reply for this long counts as unanswered |
 | `BAD_SLOTS` | 4 | Bad slots in a row before a takeover starts |

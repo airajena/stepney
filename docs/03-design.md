@@ -159,7 +159,7 @@ If the totals differ, the referee opens the backup again with a new term, and a 
 |---|---|
 | One or both referees stop | Payments continue. Nothing switches until one is back |
 | The referee stops during the wait | The next one sees `TO_BACKUP` and starts the **whole** wait again. Slower, but safe |
-| One etcd node stops | Work continues. Choosing a new leader takes about a second, and permissions last three |
+| One etcd node stops | Work continues. Choosing a new leader takes up to about a second, and permissions last three |
 | Two etcd nodes stop | Permissions run out and **both banks stop** |
 
 The last row is on purpose. Without a trusted record, stopping is better than guessing. It also means that etcd is a new way for everything to stop, and this is the price of automatic switching.
@@ -331,6 +331,17 @@ There is no message broker. [ADR-008](adr/ADR-008-updates-over-grpc.md) says why
 
 | # | Question | Answered in |
 |---|---|---|
-| 1 | Does a garbage collection pause or an etcd leader change come near 3 s? | M3 |
+| 1 | Does a garbage collection pause come near 3 s under load? An etcd leader change does not ([below](#what-a-leader-change-costs)) | M11 |
 | 2 | How many payments are really held when updates arrive in milliseconds? | M5, [E3](08-experiments.md#e3-the-price-on-a-normal-day) |
 | 3 | If both routers confirm that they have stopped, the first 3 s of the wait are not needed. Is the gain worth another step to get right? | After M7, with numbers |
+
+### What a leader change costs
+
+While etcd has no leader, nobody can read the record, and permissions get shorter. Measured on one laptop on 2027-01-02, with the leader first frozen and then killed, three runs each:
+
+| etcd waits before it chooses a new leader | Shortest permission left, of 3,000 ms |
+|---|---:|
+| 1,000 ms (its default) | 1,152 · 835 · 1,518 ms |
+| **500 ms, heartbeat 50 ms** | 1,864 · 1,839 · 1,993 ms |
+
+No payment noticed any of this. But 835 ms is a thin margin, so Stepney runs etcd with the shorter time. This fits nodes that are close to each other. Between distant cities, a slow line could look like a dead leader.

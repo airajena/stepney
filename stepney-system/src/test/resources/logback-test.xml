@@ -1,0 +1,11 @@
+<configuration>
+    <appender name="console" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level %logger{0}: %msg%n%rEx{short}</pattern>
+        </encoder>
+    </appender>
+    <logger name="io.github.airajena" level="INFO"/>
+    <root level="WARN">
+        <appender-ref ref="console"/>
+    </root>
+</configuration>
