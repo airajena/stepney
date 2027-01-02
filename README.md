@@ -4,7 +4,7 @@
 
 A *stepney* is a car's spare wheel in India: smaller than the real one, but it keeps you moving.
 
-> **Status: being built.** The rules are written in plain Java and hold in 100,000 simulated runs. Router and referee run with a real etcd, and the switch works between two dummy banks. The real banks are not built yet: the [plan](docs/12-implementation-plan.md) shows what is done. Times and speeds are targets, unless a date stands next to them.
+> **Status: being built.** The rules are written in plain Java and hold in 100,000 simulated runs. Router and referee run with a real etcd, and the switch works between two dummy banks. The main bank keeps accounts and a ledger in PostgreSQL. The backup bank is not built yet: the [plan](docs/12-implementation-plan.md) shows what is done. Times and speeds are targets, unless a date stands next to them.
 
 ## The problem
 

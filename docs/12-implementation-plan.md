@@ -20,7 +20,7 @@
 | M2 | Simulation and comparison | ✅ |
 | | **Stop and decide** | ✅ Go on |
 | M3 | Record, permission, referee, router | ✅ |
-| M4 | Main bank | |
+| M4 | Main bank | ✅ |
 | M5 | Updates and the ceiling | |
 | M6 | Backup bank | |
 | M7 | Takeover | |
@@ -76,6 +76,8 @@ Real etcd with three nodes, two dummy banks, a first simulator.
 Accounts, payments, cancellations, freeze, ledger.
 
 **Done when** FR-1 to FR-6 pass on a real PostgreSQL, including the races.
+
+**Result (2027-01-02):** they do for the main bank, with two copies on one database. The backup's half of FR-2, FR-4 and FR-6 follows in M6. Until M5 nothing is pushed to a backup, so a yes above the ceiling never leaves while the record says `COVERED`. Nothing sets that yet.
 
 ### M5. Updates and the ceiling
 
