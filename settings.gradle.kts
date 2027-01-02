@@ -18,6 +18,7 @@ rootProject.name = "stepney"
 
 include(
     "stepney-backup",
+    "stepney-contract",
     "stepney-main",
     "stepney-permit",
     "stepney-referee",

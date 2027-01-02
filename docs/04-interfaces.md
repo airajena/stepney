@@ -1,6 +1,6 @@
 # 04 · Interfaces
 
-> What the services say to each other, and what an engineer can call. Once code exists, the `.proto` files and the OpenAPI file are the exact contract, and this page explains them.
+> What the services say to each other, and what an engineer can call. The `.proto` files in [`stepney-contract`](../stepney-contract/src/main/proto) and later the OpenAPI file are the exact contract, and this page explains them. Sections 3, 4, 6 and 7 are still a plan.
 
 ## 1. Rules for every call
 
@@ -29,6 +29,8 @@ message PayRequest {
 message PayAnswer {
   bool   approved = 1;
   Reason reason   = 2;       // only for "no"
+  Bank   bank     = 3;       // who answered, and in which term: for tests and people,
+  int64  term     = 4;       // no rule reads them
 }
 
 enum Reason {

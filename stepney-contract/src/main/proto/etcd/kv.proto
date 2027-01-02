@@ -1,0 +1,69 @@
+// The small part of etcd's own API that Stepney uses: read keys, and write if nothing has changed.
+// Names and numbers are those of etcd 3.7, api/etcdserverpb/rpc.proto. Fields that we do not use are left out,
+// which Protocol Buffers allow.
+syntax = "proto3";
+
+package etcdserverpb;
+
+option java_multiple_files = true;
+option java_outer_classname = "KvProto";
+option java_package = "io.github.airajena.stepney.contract.etcd";
+
+service KV {
+  // Linearizable, unless asked otherwise: it never returns an old value.
+  rpc Range(RangeRequest) returns (RangeResponse);
+  rpc Txn(TxnRequest) returns (TxnResponse);
+}
+
+message KeyValue {
+  bytes key = 1;
+  // The revision of the last change of this key.
+  int64 mod_revision = 3;
+  bytes value = 5;
+}
+
+message RangeRequest {
+  bytes key = 1;
+}
+
+message RangeResponse {
+  repeated KeyValue kvs = 2;
+}
+
+message PutRequest {
+  bytes key = 1;
+  bytes value = 2;
+}
+
+message RequestOp {
+  oneof request {
+    PutRequest request_put = 2;
+  }
+}
+
+message Compare {
+  enum CompareResult {
+    EQUAL = 0;
+  }
+  enum CompareTarget {
+    VERSION = 0;
+    CREATE = 1;
+    MOD = 2;
+  }
+  CompareResult result = 1;
+  CompareTarget target = 2;
+  bytes key = 3;
+  oneof target_union {
+    // 0 means that the key does not exist.
+    int64 mod_revision = 6;
+  }
+}
+
+message TxnRequest {
+  repeated Compare compare = 1;
+  repeated RequestOp success = 2;
+}
+
+message TxnResponse {
+  bool succeeded = 2;
+}

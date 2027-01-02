@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package stepney.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "PaymentsProto";
+option java_package = "io.github.airajena.stepney.contract";
+
+// Offered by the router to the payment network, and by both banks to the router.
+//
+// FAILED_PRECONDITION means "I may not answer". It is never a "no", and a shop must not hear it as one.
+service Payments {
+  rpc Pay(PayRequest) returns (PayAnswer);
+
+  // Accepted also for a payment that nobody has heard of.
+  rpc Cancel(CancelRequest) returns (CancelAnswer);
+}
+
+message PayRequest {
+  string payment_id = 1;
+  // 1, 2, 3 and so on. The network listens only to the answer of its newest try.
+  int32 try_number = 2;
+  string account_id = 3;
+  int64 amount_paise = 4;
+}
+
+message PayAnswer {
+  bool approved = 1;
+  // Only for a "no".
+  Reason reason = 2;
+  // Who answered, and in which term. For tests and for people. No rule reads them.
+  Bank bank = 3;
+  int64 term = 4;
+}
+
+enum Reason {
+  REASON_UNSPECIFIED = 0;
+  NOT_ENOUGH_MONEY = 1;
+  ACCOUNT_FROZEN = 2;
+  ACCOUNT_UNKNOWN = 3;
+  ALREADY_CANCELLED = 4;
+  ABOVE_BACKUP_LIMIT = 5;
+}
+
+enum Bank {
+  BANK_UNSPECIFIED = 0;
+  MAIN_BANK = 1;
+  BACKUP_BANK = 2;
+}
+
+message CancelRequest {
+  string payment_id = 1;
+  string account_id = 2;
+  int64 amount_paise = 3;
+}
+
+// Accepted and saved.
+message CancelAnswer {}

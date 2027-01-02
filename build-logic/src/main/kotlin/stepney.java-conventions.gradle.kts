@@ -85,6 +85,8 @@ tasks.named<JacocoReport>("jacocoTestReport") {
 
 spotless {
     java {
+        // Not the generated code in build/.
+        target("src/*/java/**/*.java")
         palantirJavaFormat(version("palantirJavaFormat"))
         removeUnusedImports()
         trimTrailingWhitespace()
