@@ -81,6 +81,9 @@ final class RunningSystem implements AutoCloseable {
         all.add("--spring.config.name=none");
         all.add("--spring.main.banner-mode=off");
         all.add("--server.port=0");
+        // The main bank's libraries are on the same class path, but router and referee have no database.
+        all.add("--spring.autoconfigure.exclude="
+                + "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration");
         return new SpringApplicationBuilder(application).run(all.toArray(String[]::new));
     }
 }

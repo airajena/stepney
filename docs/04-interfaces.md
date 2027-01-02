@@ -59,6 +59,27 @@ message CancelAnswer {}      // accepted and saved
 | Bank or router has no valid permission | `FAILED_PRECONDITION` |
 | The answer is held and the push fails | No answer until the cover changes or the deadline ends |
 
+### Accounts
+
+Offered by the main bank to the bank's own programs, never to customers or shops. The backup offers reading and freezing too, once it exists (M6).
+
+| Call | Result |
+|---|---|
+| `Open` | A new account with its first balance. `ALREADY_EXISTS` if there is one |
+| `Read` | Balance, and whether it is frozen |
+| `Freeze` | From now on every new payment gets a no. What was approved stays approved. Can be repeated |
+| `Unfreeze` | Only in the main bank (FR-6) |
+
+`NOT_FOUND` means that there is no such account. Like a payment, each call needs a bank that may answer. A balance read from a bank that is not active would be an old one.
+
+### What an error means
+
+| Error | Meaning for the caller |
+|---|---|
+| `INVALID_ARGUMENT` | The request can never work. Nothing was saved |
+| `FAILED_PRECONDITION` | This bank may not answer |
+| `UNAVAILABLE` | No answer. The payment may be saved or not. Try again with the next number |
+
 ## 3. Updates: main bank to backup
 
 ```protobuf

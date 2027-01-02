@@ -13,6 +13,8 @@
 
 The record must exist before anything answers. It is created once, by hand, by starting the referee with `--create-record`. A referee never creates a missing record by itself: if etcd has lost its data, nobody may simply begin again with the main bank ([see below](#etcd-has-lost-its-data)).
 
+Each bank has its own PostgreSQL with two users. The **owner** creates the tables when a copy starts. The **service** user must exist before that. It works with the tables, but cannot change or delete ledger entries.
+
 The whole-system tests start the services as normal processes, and only etcd and PostgreSQL in Docker.
 
 ## 2. What we watch

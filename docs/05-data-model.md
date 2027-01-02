@@ -18,6 +18,8 @@ Money is `BIGINT` paise. Times are `TIMESTAMPTZ` and for people only. No rule us
 | `seen_paise` | The last `spent_paise` that the backup has confirmed. Never above `spent_paise` |
 | `merged_up_to` | The last backup decision that is applied |
 
+A trigger refuses to lower any of the counters, and to change balance, freeze or `spent_paise` without a new version.
+
 ### `payments`
 
 | Column | Notes |
@@ -28,9 +30,9 @@ Money is `BIGINT` paise. Times are `TIMESTAMPTZ` and for people only. No rule us
 | `reason` | For `NO` |
 | `newest_try` | The newest try that was answered |
 | `mark_paise` | `spent_paise` after this payment. Zero for everything that is not a yes of this bank |
-| `decided_by` | `MAIN` or `BACKUP`, with the term |
+| `decided_by`, `decided_in_term` | `MAIN` or `BACKUP`, for the state as it is now |
 
-A trigger refuses to change `CANCELLED` into anything else, and to lower `newest_try`.
+A trigger refuses to change `CANCELLED` into anything else, to lower `newest_try`, and to change account or amount. A payment from an account that does not exist is saved as well. Otherwise the next try could get another answer, if the account is opened in between.
 
 ### `ledger_entries`
 
@@ -38,13 +40,15 @@ A trigger refuses to change `CANCELLED` into anything else, and to lower `newest
 |---|---|
 | `id` | |
 | `transfer_id` | Two rows share one. Their amounts add up to zero |
-| `book` | Customer account, or the shop clearing account |
-| `amount_paise` | |
+| `book`, `account_id` | `CUSTOMER` with its account, `SHOPS` for what the shops get, or `OPENING` for first balances |
+| `amount_paise` | Above zero if it goes into the book. The entries of a customer add up to the balance |
 | `payment_id`, `why` | `PAYMENT`, `CANCELLED`, `MERGED`, `MERGE_REVERSED`, `OPENING` |
 
-Rows can only be added. `UPDATE` and `DELETE` are refused by a trigger and are not granted to the service (G6). A check at the end of each transaction refuses a transfer that does not add up to zero.
+Rows can only be added. `UPDATE` and `DELETE` are refused by a trigger and are not granted to the service (G6). A check at the end of each transaction refuses a transfer that does not add up to zero. An index allows `PAYMENT` and `CANCELLED` only once for each payment, so this bank cannot take money twice, whatever the code does (G4).
 
 ### Others
+
+They come with M5 and M8.
 
 | Table | Holds |
 |---|---|
@@ -52,7 +56,7 @@ Rows can only be added. `UPDATE` and `DELETE` are refused by a trigger and are n
 | `backup_answers` | Each applied backup decision: account, number, payment, try, answer. Primary key `(account_id, number)`. Needed to explain a payment (FR-51) and for the totals |
 | `cases` | What needs a person: kind, account, payment, note, closed by. At most one open case for the same kind and payment |
 
-There is no foreign key from the busy tables to `accounts`. PostgreSQL would lock the account row once for each payment, and one busy account would slow down. The service locks the account row first and so knows that it exists. A nightly check looks for rows without an account.
+There is no foreign key from the busy tables to `accounts`. PostgreSQL would lock the account row once for each payment, and one busy account would slow down. The service locks the account row first, and then the payment, so it knows that the account exists. Two calls with the same new payment ID for different accounts have no common row to lock. Then the primary key lets one of them in, and the other one starts again and sees it. A nightly check looks for rows without an account.
 
 ## 2. Backup bank
 

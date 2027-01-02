@@ -24,4 +24,6 @@ tasks.named<Test>("test") {
     usesDocker()
     // Most of the time goes into starting Spring on a cold JVM, so compile quickly instead of well.
     jvmArgs("-XX:TieredStopAtLevel=1")
+    // Like the banks themselves, see MainApplication.
+    systemProperty("user.timezone", "UTC")
 }

@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package stepney.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "AccountsProto";
+option java_package = "io.github.airajena.stepney.contract";
+
+// Offered by the main bank to the bank's own programs. Customers and shops never call it.
+//
+// Like a payment, every call needs a bank that may answer. Otherwise it ends with FAILED_PRECONDITION.
+service Accounts {
+  // ALREADY_EXISTS if there is such an account, whatever its balance.
+  rpc Open(OpenRequest) returns (AccountState);
+
+  rpc Read(AccountRequest) returns (AccountState);
+
+  // Both can be repeated. Payments that were approved before stay approved.
+  rpc Freeze(AccountRequest) returns (AccountState);
+  rpc Unfreeze(AccountRequest) returns (AccountState);
+}
+
+message OpenRequest {
+  string account_id = 1;
+  // Zero or more.
+  int64 balance_paise = 2;
+}
+
+message AccountRequest {
+  string account_id = 1;
+}
+
+message AccountState {
+  string account_id = 1;
+  // Can be below zero, but only after a merge.
+  int64 balance_paise = 2;
+  bool frozen = 3;
+}

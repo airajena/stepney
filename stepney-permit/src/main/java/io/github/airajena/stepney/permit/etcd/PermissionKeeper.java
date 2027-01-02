@@ -48,6 +48,11 @@ public final class PermissionKeeper implements MeterBinder, AutoCloseable {
         return permission == null ? Optional.empty() : permission.recordAt(System.nanoTime());
     }
 
+    /** The newest permission, also if it has run out. Empty before the first read. */
+    public Optional<Permission> newest() {
+        return Optional.ofNullable(newest.get());
+    }
+
     /** How long this copy may go on if no read succeeds from now on. Zero if it may not answer now. */
     public Duration left() {
         Permission permission = newest.get();

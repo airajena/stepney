@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: stepney-main
+  main:
+    banner-mode: "off"
+  datasource:
+    url: ${STEPNEY_DB_URL:jdbc:postgresql://127.0.0.1:5432/stepney_main}
+    # This user cannot change or delete ledger entries.
+    username: ${STEPNEY_DB_USER:stepney_main}
+    password: ${STEPNEY_DB_PASSWORD:}
+    hikari:
+      # One for each thread that answers calls, so that no thread ever waits for a connection.
+      maximum-pool-size: 16
+      connection-timeout: 1000
+      validation-timeout: 500
+      data-source-properties:
+        connectTimeout: 2
+        socketTimeout: 3
+        # Nobody listens after 2 seconds. The last one frees an account that a frozen copy has locked.
+        options: >-
+          -c statement_timeout=1500ms
+          -c lock_timeout=1000ms
+          -c idle_in_transaction_session_timeout=2000ms
+  flyway:
+    user: ${STEPNEY_DB_OWNER:stepney_main_owner}
+    password: ${STEPNEY_DB_OWNER_PASSWORD:}
+    placeholders:
+      service: ${spring.datasource.username}
+
+# Health and measurements, for us and not for the router.
+server:
+  address: ${STEPNEY_ADDRESS:127.0.0.1}
+  port: ${STEPNEY_MANAGEMENT_PORT:9111}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+      discovery:
+        enabled: false
+
+stepney:
+  main:
+    address: ${STEPNEY_ADDRESS:127.0.0.1}
+    port: ${STEPNEY_PORT:7011}
+    etcd: ${STEPNEY_ETCD:127.0.0.1:2379}

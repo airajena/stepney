@@ -91,16 +91,22 @@ Mistakes are planted through test-only classes, never through a switch in produc
 
 The tests of M3 run router, referee and dummy banks, two copies each, against three real etcd nodes in Docker. A dummy bank freezes in the worst place: after it has checked its permission, and before it answers. **The same test without the wait must fail,** and it does: a shop hears the old bank after the new one.
 
+The tests of the main bank (M4) use two copies with one real PostgreSQL. Here, too, mistakes were planted once by hand: without the lock on the account, and without the second attempt after a duplicate ID. The tests caught both.
+
 | Race or failure | Must hold |
 |---|---|
 | 50 payments at once on an account with money for 10 | Exactly 10 get a yes |
 | 200 small payments at once near the ceiling | Unseen and heard together never above it |
-| Two equal tries at once at two copies | One payment |
+| Equal tries at once at two copies | One payment, and the highest try is saved |
+| One new ID for two accounts at once | It belongs to one of them, the other one is refused |
+| A payment and its cancellation at once | Cancelled, and all money is back |
+| 300 payments with repeated tries and cancellations at once | Balance, ledger, and what was heard agree |
+| The database is silent | No answer, and never a "no" |
 | Gate closes while 20 payments are being decided | Each is either in the summary or refused |
 | Two referees, one switch | One term |
 | The etcd leader freezes or is killed | No permission runs out |
 | A bank fails, or does not answer | The router has sent the try once |
-| The ledger is changed by hand | Refused by the database |
+| The ledger is changed by hand, by the service or by the owner | Refused by the database |
 
 ## 6. Whole system (M9)
 
